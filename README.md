@@ -99,7 +99,7 @@ with sync_playwright() as p:
 ## How it works
 
 1. Reads the sitekey from the widget (`.cf-turnstile[data-sitekey]`, any `[data-sitekey]`, or the `challenges.cloudflare.com` iframe `src`) via `query_selector` / `evaluate`.
-2. Calls Peak `POST https://api.peak.fo/solve` with `task_type: "turnstiletask"`, the `sitekey`, `url: page.url`, and your optional `proxy`.
+2. Calls Peak `POST https://api.peak.fo/solve` with the `sitekey` and `url: page.url`. With a `proxy` it sends `task_type: "turnstiletask"` and Peak solves through your proxy. With no `proxy` it sends `task_type: "turnstiletaskproxyless"` and Peak solves from its own IPs. Both cost the same.
 3. Injects the returned token into every `cf-turnstile-response` field (creating a hidden input if the widget has not yet) and invokes the widget's `data-callback`, so your form submit or navigation proceeds.
 
 Peak also supports the Cloudflare 5s challenge (`task_type: "cloudflare5stask"`); this package focuses on Turnstile.
@@ -116,9 +116,10 @@ Create an app id at [peak.fo/dashboard/developer](https://peak.fo/dashboard/deve
 
 ## Troubleshooting
 
-The failures people report with this package come down to the same four. Each has a longer write-up on the Peak blog.
+The failures people report with this package come down to the same five. Each has a longer write-up on the Peak blog.
 
 - **`PeakError: No Turnstile sitekey found on the page`.** The widget had not rendered when `solve_turnstile` ran, or the site loads it from a script the DOM selectors never see. Wait for `.cf-turnstile` or the `challenges.cloudflare.com` iframe before you call it, or pass `sitekey=` by hand. [How to find a Cloudflare Turnstile sitekey](https://blog.peak.fo/how-to-find-a-cloudflare-turnstile-sitekey/) covers the DevTools route and the places sites hide it.
+- **`PeakError: Peak HTTP 400: {"success":false,"error":"Missing required fields: sitekey, url, proxy", ...}`.** You are on 0.2.1 or older and called `solve_turnstile` with no `proxy`. Those versions sent the proxied task every time, and Peak's API refuses that task when the proxy is absent. Run `pip install -U playwright-turnstile`: 0.2.2 sends the proxyless task when you pass no proxy.
 - **`cf-turnstile-response` is empty when your own code reads it.** You read the field before the solve returned, or the page re-rendered the widget after injection and wiped the hidden input. Await `solve_turnstile`, then submit in the same step. [cf-turnstile-response is empty](https://blog.peak.fo/cf-turnstile-response-empty/) lists the causes in order, and [the cf-turnstile-response token explained](https://blog.peak.fo/the-cf-turnstile-response-token-explained/) covers what the server does with the token once it arrives.
 - **The page still answers 403 after the token lands.** That is a different wall. A Turnstile token satisfies a widget on a form. A 403 interstitial wants a `cf_clearance` cookie from the 5-second challenge, which is Peak's `cloudflare5stask`, not this package. [Turnstile token vs cookie](https://blog.peak.fo/cloudflare-turnstile-token-vs-cookie/) explains which one you need, and [Cloudflare Turnstile 403](https://blog.peak.fo/cloudflare-turnstile-403-scraper-fix/) walks through the fix.
 - **The widget shows an error code** such as 110200, 300030 or 600010. [Cloudflare Turnstile error codes](https://blog.peak.fo/cloudflare-turnstile-error-codes/) groups them by what failed, from a domain missing on the sitekey's allowlist to a challenge run that died inside the iframe.

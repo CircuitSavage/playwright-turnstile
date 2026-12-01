@@ -15,7 +15,7 @@ no live Peak key are needed.
 - The sitekey is read from the `[data-sitekey]` widget in the DOM.
 - Peak is called with the correct endpoint (`https://api.peak.fo/solve`),
   method (`POST`), header (`X-API-Key`), and body
-  (`{"task_type": "turnstiletask", "sitekey": ..., "url": ...}`).
+  (`{"task_type": "turnstiletaskproxyless", "sitekey": ..., "url": ...}` with no proxy, `"turnstiletask"` with one).
 - The solved token is injected via exactly one `page.evaluate` call that carries
   the token and the `cf-turnstile-response` injection JS.
 - `proxy` is forwarded when given and omitted when not.

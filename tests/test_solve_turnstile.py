@@ -80,13 +80,16 @@ class SolveBodyTests(unittest.TestCase):
         body = build_solve_body(SAMPLE_SITEKEY, SAMPLE_URL)
         self.assertEqual(
             body,
-            {"task_type": "turnstiletask", "sitekey": SAMPLE_SITEKEY, "url": SAMPLE_URL},
+            {"task_type": "turnstiletaskproxyless", "sitekey": SAMPLE_SITEKEY, "url": SAMPLE_URL},
         )
         self.assertNotIn("proxy", body)
 
     def test_body_includes_proxy_when_given(self):
         body = build_solve_body(SAMPLE_SITEKEY, SAMPLE_URL, proxy="http://u:p@1.2.3.4:8000")
         self.assertEqual(body["proxy"], "http://u:p@1.2.3.4:8000")
+        # A proxy switches the body to the proxied task. Peak's API refuses
+        # that task when the proxy field is absent.
+        self.assertEqual(body["task_type"], "turnstiletask")
 
     def test_body_omits_app_id_when_absent(self):
         body = build_solve_body(SAMPLE_SITEKEY, SAMPLE_URL)
@@ -128,7 +131,7 @@ class SolveTurnstileTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             captured["body"],
             {
-                "task_type": "turnstiletask",
+                "task_type": "turnstiletaskproxyless",
                 "sitekey": SAMPLE_SITEKEY,
                 "url": SAMPLE_URL,
             },

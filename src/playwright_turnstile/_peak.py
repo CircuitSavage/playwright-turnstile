@@ -13,6 +13,13 @@ import urllib.error
 import urllib.request
 
 PEAK_SOLVE_URL = "https://api.peak.fo/solve"
+
+# Peak has two Turnstile tasks. The proxied one needs sitekey + url + proxy
+# and answers "Missing required fields: sitekey, url, proxy" without one.
+# The proxyless one needs only sitekey + url and solves from Peak's own IPs.
+# Both checked against the live API on 2026-12-01.
+TASK_TURNSTILE = "turnstiletask"
+TASK_TURNSTILE_PROXYLESS = "turnstiletaskproxyless"
 DEFAULT_TIMEOUT = 180.0
 
 
@@ -37,9 +44,13 @@ def build_solve_body(
     proxy: str | None = None,
     app_id: str | None = None,
 ) -> dict:
-    """Build the JSON body for a Turnstile solve task."""
+    """Build the JSON body for a Turnstile solve task.
+
+    Sends the proxied task when ``proxy`` is set and the proxyless task
+    when it is not.
+    """
     body = {
-        "task_type": "turnstiletask",
+        "task_type": TASK_TURNSTILE if proxy else TASK_TURNSTILE_PROXYLESS,
         "sitekey": sitekey,
         "url": url,
     }
@@ -75,7 +86,7 @@ def request_token(
             "X-API-Key": key,
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "playwright-turnstile/0.2.0 (+https://github.com/CircuitSavage/playwright-turnstile)",
+            "User-Agent": "playwright-turnstile/0.2.2 (+https://github.com/CircuitSavage/playwright-turnstile)",
         },
     )
     try:
