@@ -72,7 +72,7 @@ def request_token(
     """Call Peak /solve for a Turnstile token. Blocking.
 
     Returns the solved token string, or raises PeakError. ``app_id`` (or the
-    ``PEAK_APP_ID`` env var) earns you a share of each solve — see the README.
+    ``PEAK_APP_ID`` env var) earns you a share of each solve. See the README.
     """
     key = _resolve_api_key(api_key)
     app_id = app_id or os.environ.get("PEAK_APP_ID") or None
@@ -86,7 +86,7 @@ def request_token(
             "X-API-Key": key,
             "Content-Type": "application/json",
             "Accept": "application/json",
-            "User-Agent": "playwright-turnstile/0.2.2 (+https://github.com/CircuitSavage/playwright-turnstile)",
+            "User-Agent": "playwright-turnstile/0.2.3 (+https://github.com/CircuitSavage/playwright-turnstile)",
         },
     )
     try:

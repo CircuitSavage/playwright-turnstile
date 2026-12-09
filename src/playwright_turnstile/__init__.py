@@ -12,13 +12,22 @@ Peak API (https://peak.fo), gets a token, and injects it into the page.
 from __future__ import annotations
 
 from ._peak import PeakError, request_token
-from ._turnstile import solve_turnstile, solve_turnstile_sync
+from ._turnstile import (
+    sitekey_from_src,
+    solve_turnstile,
+    solve_turnstile_sync,
+    watch_turnstile,
+    watch_turnstile_sync,
+)
 
 __all__ = [
     "solve_turnstile",
     "solve_turnstile_sync",
+    "watch_turnstile",
+    "watch_turnstile_sync",
+    "sitekey_from_src",
     "request_token",
     "PeakError",
 ]
 
-__version__ = "0.2.2"
+__version__ = "0.2.3"

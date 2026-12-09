@@ -164,7 +164,7 @@ class SolveTurnstileTests(unittest.IsolatedAsyncioTestCase):
     async def test_missing_sitekey_raises(self):
         page = FakePage(sitekey=None)
         with self.assertRaises(PeakError):
-            await solve_turnstile(page, api_key="pk_test_key")
+            await solve_turnstile(page, api_key="pk_test_key", sitekey_wait=0)
 
     async def test_peak_failure_raises(self):
         page = FakePage()
